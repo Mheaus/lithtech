@@ -66,7 +66,7 @@ def main():
         return None
 
     rsp = regs[4]
-    print('guest rsp 0x%x  rdi 0x%x  rsi 0x%x' % (rsp, regs[7], regs[6]))
+    print('guest rsp 0x%x' % rsp)
     for vaddr, off, filesz in loads:
         if vaddr <= rsp < vaddr + filesz:
             words = array.array('Q')
