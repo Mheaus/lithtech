@@ -1,0 +1,659 @@
+{
+  "chromium": {
+    "version": "159.0.8154.6",
+    "init": {
+      "state": "running",
+      "sampleRate": 44100,
+      "baseLatency": 0.01,
+      "outputLatency": 0.032
+    },
+    "scenarios": {
+      "A steady": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": null,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 355,
+        "stateSeenAfterBlock": null
+      },
+      "B steady, ring 2048": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 26.1,
+          "p95Ms": 37.8,
+          "maxMs": 37.8
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": 0,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 357,
+        "stateSeenAfterBlock": null
+      },
+      "B steady, ring 1024": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 2.9,
+          "p95Ms": 14.5,
+          "maxMs": 14.5
+        },
+        "musicGlitches": 2,
+        "musicDropoutMs": 7.3,
+        "ringUnderrunMs": 8.7,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 357,
+        "stateSeenAfterBlock": null
+      },
+      "B steady, ring 4096": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 75.5,
+          "p95Ms": 84.2,
+          "maxMs": 84.2
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": 0,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 357,
+        "stateSeenAfterBlock": null
+      },
+      "A worker blocked 2 s": {
+        "latency": {
+          "n": 12,
+          "issued": 12,
+          "medianMs": 0,
+          "p95Ms": 2.9,
+          "maxMs": 2.9
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": null,
+        "effectsPlayed": 12,
+        "lateFrames": 1,
+        "frames": 239,
+        "stateSeenAfterBlock": 2
+      },
+      "B worker blocked 2 s": {
+        "latency": {
+          "n": 12,
+          "issued": 12,
+          "medianMs": 26.1,
+          "p95Ms": 34.9,
+          "maxMs": 34.9
+        },
+        "musicGlitches": 2,
+        "musicDropoutMs": 1972.2,
+        "ringUnderrunMs": 1973.7,
+        "effectsPlayed": 12,
+        "lateFrames": 1,
+        "frames": 239,
+        "stateSeenAfterBlock": 2
+      },
+      "A page jank 100 ms / 300 ms": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 81.3,
+          "p95Ms": 90,
+          "maxMs": 90
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": null,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 357,
+        "stateSeenAfterBlock": null
+      },
+      "B page jank 100 ms / 300 ms": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 26.1,
+          "p95Ms": 37.8,
+          "maxMs": 37.8
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": 0,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 357,
+        "stateSeenAfterBlock": null
+      },
+      "A busy frames (3-9 ms work)": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 0,
+          "p95Ms": 2.9,
+          "maxMs": 2.9
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": null,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 357,
+        "stateSeenAfterBlock": null
+      },
+      "B busy frames, ring 2048": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 26.1,
+          "p95Ms": 37.8,
+          "maxMs": 37.8
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": 0,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 357,
+        "stateSeenAfterBlock": null
+      },
+      "A 60 ms hitch every 1 s": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": null,
+        "effectsPlayed": 19,
+        "lateFrames": 5,
+        "frames": 344,
+        "stateSeenAfterBlock": null
+      },
+      "B 60 ms hitch every 1 s, ring 2048": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 26.1,
+          "p95Ms": 37.8,
+          "maxMs": 37.8
+        },
+        "musicGlitches": 10,
+        "musicDropoutMs": 65.3,
+        "ringUnderrunMs": 72.6,
+        "effectsPlayed": 19,
+        "lateFrames": 5,
+        "frames": 344,
+        "stateSeenAfterBlock": null
+      },
+      "B 60 ms hitch every 1 s, ring 4096": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 72.6,
+          "p95Ms": 84.2,
+          "maxMs": 84.2
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": 0,
+        "effectsPlayed": 19,
+        "lateFrames": 5,
+        "frames": 344,
+        "stateSeenAfterBlock": null
+      }
+    }
+  },
+  "firefox": {
+    "version": "159.0",
+    "init": {
+      "state": "running",
+      "sampleRate": 44100,
+      "baseLatency": 0,
+      "outputLatency": 0.041927437
+    },
+    "scenarios": {
+      "A steady": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 0,
+          "p95Ms": 20.3,
+          "maxMs": 20.3
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": null,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 357,
+        "stateSeenAfterBlock": null
+      },
+      "B steady, ring 2048": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 26.1,
+          "p95Ms": 46.5,
+          "maxMs": 46.5
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": 0,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 357,
+        "stateSeenAfterBlock": null
+      },
+      "B steady, ring 1024": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 5.8,
+          "p95Ms": 23.2,
+          "maxMs": 23.2
+        },
+        "musicGlitches": 4,
+        "musicDropoutMs": 34.8,
+        "ringUnderrunMs": 37.7,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 355,
+        "stateSeenAfterBlock": null
+      },
+      "B steady, ring 4096": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 75.5,
+          "p95Ms": 92.9,
+          "maxMs": 92.9
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": 0,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 355,
+        "stateSeenAfterBlock": null
+      },
+      "A worker blocked 2 s": {
+        "latency": {
+          "n": 12,
+          "issued": 12,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": null,
+        "effectsPlayed": 12,
+        "lateFrames": 1,
+        "frames": 238,
+        "stateSeenAfterBlock": 2
+      },
+      "B worker blocked 2 s": {
+        "latency": {
+          "n": 12,
+          "issued": 12,
+          "medianMs": 29,
+          "p95Ms": 46.5,
+          "maxMs": 46.5
+        },
+        "musicGlitches": 2,
+        "musicDropoutMs": 1978,
+        "ringUnderrunMs": 1979.5,
+        "effectsPlayed": 12,
+        "lateFrames": 1,
+        "frames": 239,
+        "stateSeenAfterBlock": 2
+      },
+      "A page jank 100 ms / 300 ms": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 75.5,
+          "p95Ms": 92.9,
+          "maxMs": 92.9
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": null,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 358,
+        "stateSeenAfterBlock": null
+      },
+      "B page jank 100 ms / 300 ms": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 29,
+          "p95Ms": 46.5,
+          "maxMs": 46.5
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": 0,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 358,
+        "stateSeenAfterBlock": null
+      },
+      "A busy frames (3-9 ms work)": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 0,
+          "p95Ms": 17.4,
+          "maxMs": 17.4
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": null,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 358,
+        "stateSeenAfterBlock": null
+      },
+      "B busy frames, ring 2048": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 26.1,
+          "p95Ms": 46.5,
+          "maxMs": 46.5
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": 0,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 358,
+        "stateSeenAfterBlock": null
+      },
+      "A 60 ms hitch every 1 s": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": null,
+        "effectsPlayed": 19,
+        "lateFrames": 5,
+        "frames": 345,
+        "stateSeenAfterBlock": null
+      },
+      "B 60 ms hitch every 1 s, ring 2048": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 29,
+          "p95Ms": 58.1,
+          "maxMs": 58.1
+        },
+        "musicGlitches": 10,
+        "musicDropoutMs": 47.9,
+        "ringUnderrunMs": 55.1,
+        "effectsPlayed": 19,
+        "lateFrames": 5,
+        "frames": 345,
+        "stateSeenAfterBlock": null
+      },
+      "B 60 ms hitch every 1 s, ring 4096": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 75.5,
+          "p95Ms": 92.9,
+          "maxMs": 92.9
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": 0,
+        "effectsPlayed": 19,
+        "lateFrames": 5,
+        "frames": 344,
+        "stateSeenAfterBlock": null
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "init": {
+      "state": "running",
+      "sampleRate": 44100,
+      "baseLatency": 0.0029024943310657597,
+      "outputLatency": 0
+    },
+    "scenarios": {
+      "A steady": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 0,
+          "p95Ms": 2.9,
+          "maxMs": 2.9
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": null,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 357,
+        "stateSeenAfterBlock": null
+      },
+      "B steady, ring 2048": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 29,
+          "p95Ms": 32,
+          "maxMs": 32
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": 0,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 357,
+        "stateSeenAfterBlock": null
+      },
+      "B steady, ring 1024": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 5.8,
+          "p95Ms": 8.7,
+          "maxMs": 8.7
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": 0,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 358,
+        "stateSeenAfterBlock": null
+      },
+      "B steady, ring 4096": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 75.5,
+          "p95Ms": 78.4,
+          "maxMs": 78.4
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": 0,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 357,
+        "stateSeenAfterBlock": null
+      },
+      "A worker blocked 2 s": {
+        "latency": {
+          "n": 12,
+          "issued": 12,
+          "medianMs": 0,
+          "p95Ms": 2.9,
+          "maxMs": 2.9
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": null,
+        "effectsPlayed": 12,
+        "lateFrames": 1,
+        "frames": 239,
+        "stateSeenAfterBlock": 2
+      },
+      "B worker blocked 2 s": {
+        "latency": {
+          "n": 12,
+          "issued": 12,
+          "medianMs": 29,
+          "p95Ms": 32,
+          "maxMs": 32
+        },
+        "musicGlitches": 2,
+        "musicDropoutMs": 1966.4,
+        "ringUnderrunMs": 1967.9,
+        "effectsPlayed": 12,
+        "lateFrames": 1,
+        "frames": 240,
+        "stateSeenAfterBlock": 2
+      },
+      "A page jank 100 ms / 300 ms": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 84.2,
+          "p95Ms": 98.7,
+          "maxMs": 98.7
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": null,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 358,
+        "stateSeenAfterBlock": null
+      },
+      "B page jank 100 ms / 300 ms": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 29,
+          "p95Ms": 32,
+          "maxMs": 32
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": 0,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 357,
+        "stateSeenAfterBlock": null
+      },
+      "A busy frames (3-9 ms work)": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 0,
+          "p95Ms": 5.8,
+          "maxMs": 5.8
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": null,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 357,
+        "stateSeenAfterBlock": null
+      },
+      "B busy frames, ring 2048": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 29,
+          "p95Ms": 32,
+          "maxMs": 32
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": 0,
+        "effectsPlayed": 19,
+        "lateFrames": 0,
+        "frames": 357,
+        "stateSeenAfterBlock": null
+      },
+      "A 60 ms hitch every 1 s": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": null,
+        "effectsPlayed": 19,
+        "lateFrames": 5,
+        "frames": 344,
+        "stateSeenAfterBlock": null
+      },
+      "B 60 ms hitch every 1 s, ring 2048": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 29,
+          "p95Ms": 32,
+          "maxMs": 32
+        },
+        "musicGlitches": 8,
+        "musicDropoutMs": 59.5,
+        "ringUnderrunMs": 66.8,
+        "effectsPlayed": 19,
+        "lateFrames": 5,
+        "frames": 345,
+        "stateSeenAfterBlock": null
+      },
+      "B 60 ms hitch every 1 s, ring 4096": {
+        "latency": {
+          "n": 19,
+          "issued": 19,
+          "medianMs": 75.5,
+          "p95Ms": 78.4,
+          "maxMs": 78.4
+        },
+        "musicGlitches": 0,
+        "musicDropoutMs": 0,
+        "ringUnderrunMs": 0,
+        "effectsPlayed": 19,
+        "lateFrames": 5,
+        "frames": 345,
+        "stateSeenAfterBlock": null
+      }
+    }
+  }
+}
