@@ -95,6 +95,7 @@ needs no change, the output matches the Linux build sample for sample in length,
 trimming stays the same. Speed is more than enough. The extra 111 KB gzip is small next to the
 engine.
 
-Keep minimp3 as the fallback if the LGPL 2.1 terms are a problem for a statically linked wasm
-(LGPL needs users to be able to relink with a changed library, so publish the object files or the
-source). If you switch, use `mp3dec_ex` to keep gapless trimming.
+Licence: the repository README describes the engine as a GPL release, and LGPL 2.1 code can be
+linked into GPL code. The repository has no licence file, so confirm this before you publish.
+Keep minimp3 (CC0) as the fallback if the licence becomes a problem. If you switch, use
+`mp3dec_ex` to keep gapless trimming.
