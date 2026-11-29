@@ -25,18 +25,20 @@ for (const [name, type] of [['chromium', chromium], ['firefox', firefox], ['webk
   for (const dir of dirs) {
     if (only && !only.includes(dir)) continue;
     for (const where of ['main', 'worker']) {
-      for (const mode of ['same', 'fresh']) {
+      for (const [mode, order] of [['same', 'forward'], ['fresh', 'forward'], ['fresh', 'reverse']]) {
         const page = await browser.newPage();
         const errors = [];
         page.on('pageerror', (e) => errors.push(String(e)));
         const t0 = Date.now();
-        await page.goto(`http://127.0.0.1:8123/page.html?dir=${dir}&mode=${mode}&where=${where}`);
+        await page.goto(`http://127.0.0.1:8123/page.html?dir=${dir}&mode=${mode}&order=${order}&where=${where}`);
         await page.waitForFunction(() => window.__done, null, { timeout: 120000 }).catch(() => errors.push('timeout'));
         const lines = await page.evaluate(() => window.__lines);
         const log = lines.concat(errors).join('\n');
-        fs.writeFileSync(path.join(root, 'out', `${dir}.${mode}.${name}-${where}.log`), log + '\n');
-        const result = (lines.find((l) => l.startsWith('RESULT')) || errors[0] || lines.at(-1) || 'no output').slice(0, 160);
-        const line = `${name.padEnd(9)} ${where.padEnd(6)} ${dir.padEnd(20)} ${mode.padEnd(5)} ${String(Date.now() - t0).padStart(6)} ms  ${result}`;
+        fs.writeFileSync(path.join(root, 'out', `${dir}.${mode}.${order}.${name}-${where}.log`), log + '\n');
+        const iso = lines.find((l) => l.startsWith('ISOLATION'));
+        const rel = lines.find((l) => l.startsWith('RELOAD'));
+        const result = (iso && rel ? `${iso.padEnd(26)} ${rel}` : errors[0] || lines.at(-1) || 'no output').slice(0, 200);
+        const line = `${name.padEnd(9)} ${where.padEnd(6)} ${dir.padEnd(20)} ${mode.padEnd(5)} ${order.padEnd(7)} ${String(Date.now() - t0).padStart(6)} ms  ${result}`;
         console.log(line);
         results.push(line);
         await page.close();

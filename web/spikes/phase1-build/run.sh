@@ -4,4 +4,4 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 git -C "$ROOT" submodule update --init json cppcodec
 docker run --rm --name "web-toolchain-phase1-$$" -v "$ROOT":/src -v web-toolchain-emcache:/emsdk/upstream/emscripten/cache \
-  -v web-toolchain-deps:/deps -w /src emscripten/emsdk:7.0.1-arm64 web/spikes/phase1-build/build.sh
+  -v web-toolchain-deps:/deps -v web-toolchain-build:/build -w /src emscripten/emsdk:7.0.1-arm64 web/spikes/phase1-build/build.sh

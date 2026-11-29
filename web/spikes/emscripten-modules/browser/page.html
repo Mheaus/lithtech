@@ -6,17 +6,17 @@
 // Query: ?dir=run-m2-hidden&mode=fresh&where=main|worker
 (() => {
 const q = new URLSearchParams(location.search);
-const dir = q.get('dir'), mode = q.get('mode') || 'same', where = q.get('where') || 'main';
+const dir = q.get('dir'), mode = q.get('mode') || 'same', order = q.get('order') || 'forward', where = q.get('where') || 'main';
 window.__lines = [];
 window.__done = false;
 const emit = (l) => { window.__lines.push(l); document.getElementById('out').textContent += l + '\n'; };
 if (where === 'worker') {
-  const w = new Worker('worker.js?dir=' + dir + '&mode=' + mode);
+  const w = new Worker('worker.js?dir=' + dir + '&mode=' + mode + '&order=' + order);
   w.onmessage = (e) => { if (e.data.line !== undefined) emit(e.data.line); if (e.data.done) window.__done = true; };
   w.onerror = (e) => { emit("worker error: " + e.message); window.__done = true; };
 } else {
   window.Module = {
-    arguments: [mode],
+    arguments: [mode, order],
     locateFile: (p) => '/out/' + dir + '/' + p,
     sideModules: undefined,
     print: emit, printErr: emit,

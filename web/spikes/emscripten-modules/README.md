@@ -20,9 +20,13 @@ Does Emscripten dynamic linking keep the copies apart, and does it support unloa
 - `main.cpp` is the host. It also defines `g_counter` and `ModuleId`, because `ltmodule.cpp` is in
   all four binaries. It checks values from **inside** each module (the module returns the address
   it uses), not only with `dlsym`.
-- It loads the three modules in both orders, writes to one copy, `dlclose`s them, then loads
+- Each process loads the three modules in one order (`forward` or `reverse`; one order per
+  process, because `dlclose` does not unload). It writes to one copy, `dlclose`s them, then loads
   `server` 100 times while `client` stays loaded. Mode `same` reopens the same file name; mode
   `fresh` copies the file to a new name for each load.
+- Each run prints two verdicts: `ISOLATION` (the copies stay apart) and `RELOAD` (destructors at
+  `dlclose`, constructors and reset statics at the next `dlopen`). Summaries are in
+  `out/node-summary.txt` and `out/browser-summary.txt`.
 - Side module variants: `default`, `hidden` (`-fvisibility=hidden -fvisibility-inlines-hidden`,
   entry points marked `visibility("default")`), `bsymbolic` (`-Wl,-Bsymbolic`).
 - Hosts: `MAIN_MODULE=1`, and `MAIN_MODULE=2` with an export list that `build.sh` derives from the
@@ -53,25 +57,28 @@ what `dlsym` sees. A side module reaches its own default-visibility globals thro
 
 | Variant | `MAIN_MODULE=1` | `MAIN_MODULE=2` |
 |---|---|---|
-| `default` | every module uses the **host's** `g_counter` (9999); server and fx call client's vtable; function-local static shared. 37 failures. | every module uses the **first loaded module's** globals, vtable and statics. 27 failures. |
-| `hidden` | isolated | isolated |
-| `bsymbolic` | isolated | isolated |
+| `default` | `ISOLATION FAIL` (16): every module uses the **host's** `g_counter` (9999); server and fx call client's vtable; function-local static shared. | `ISOLATION FAIL` (10): every module uses the **first loaded module's** globals, vtable and statics. |
+| `hidden` | `ISOLATION PASS` | `ISOLATION PASS` |
+| `bsymbolic` | `ISOLATION PASS` | `ISOLATION PASS` |
 
 "Isolated" means: each module sees its own `g_counter` (100/101/102), its own vtable (`Mgr::id`
 0/1/2), its own inline function body and its own function-local static; a write in one copy does
-not reach the others; the host's `g_counter` is untouched. Same result in both load orders.
+not reach the others; the host's `g_counter` is untouched. Same result in both load orders, each
+order in its own process.
 With `hidden`, `dlsym(h, "g_counter")` returns null, which is expected: only entry points are
 exported.
 
 Same results in Node and in Chromium, Firefox and WebKit, on the page main thread and in a Worker
-(`out/browser-*.txt`).
+(168 runs in total).
 
 ### 2. Reload: `dlclose` is a no-op
 
 `dlclose` only checks the handle (`system/lib/libc/musl/src/ldso/dlclose.c`).
 
-- **Destructors never run at `dlclose`** (0 of 100). With `EXIT_RUNTIME=0`, the browser default,
-  they do not run at exit either.
+- **Destructors never run at `dlclose`** (0 of 100). They run only when the runtime exits. This
+  build uses `EXIT_RUNTIME=1`, and at exit all 104 instances ran their destructors. With
+  `EXIT_RUNTIME=0`, the browser default, the runtime does not exit, so they never run [R, not
+  tested].
 - **Same file name:** `dlopen` returns the old instance. No constructor runs; globals keep the
   values from the previous session (100 of 100 not reset).
 - **Fresh file name per load:** a new instance. Constructors run (100 of 100) and globals and
@@ -86,14 +93,19 @@ The memory cost is the whole `.so` file: `dlopen` copies the file into linear me
 `malloc` (`system/lib/libc/dynlink.c:189`) and never frees it in a single-threaded build. The data
 segment and table slots also stay. The browser also keeps each compiled instance: **Firefox ran out
 of memory at load 97** of the 8.8 MB module (`InternalError: out of memory`), with 886 MB of linear
-memory used.
+memory used. This happened in both runs, on the main thread and in a Worker.
+
+So every variant prints `RELOAD FAIL`: 5 checks fail in mode `same` and 2 in mode `fresh` (the
+destructor checks).
 
 ### 3. Synchronous compile limit on the page main thread
 
 **Chromium refuses to compile a module larger than 8 MB synchronously on the page main thread**:
 `RangeError: WebAssembly.Compile is disallowed on the main thread, if the buffer size is larger than
 8MB`. The same module loads in a Chromium Worker (4.4 s for 100 fresh loads) and on the main thread
-of Firefox and WebKit. The real Object module will be near or above 8 MB.
+of Firefox and WebKit. The phase 1 build makes `libClientFx.fxd` 225 KB in wasm against 342 KB
+native. At that ratio, wasm Object would be about 4 MB [E]: under the limit, but not by a wide
+margin, and debug builds are larger.
 
 ### 4. Code size
 

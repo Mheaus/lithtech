@@ -11,14 +11,21 @@
 #endif
 
 static std::vector<std::string> g_log;
-extern "C" EMSCRIPTEN_KEEPALIVE void host_log(const char* msg) { g_log.push_back(msg); }
+static bool g_mainReturned = false;
+extern "C" EMSCRIPTEN_KEEPALIVE void host_log(const char* msg) {
+    g_log.push_back(msg);
+    if (g_mainReturned) printf("after main: %s\n", msg);
+}
 
 // The engine also has these names (ltmodule.cpp is in all four binaries).
 int g_counter = 9999;
 extern "C" EMSCRIPTEN_KEEPALIVE int ModuleId() { return -100; }
 
 static int g_fail = 0;
-#define CHECK(cond, ...) do { if (cond) { printf("  ok   " __VA_ARGS__); } else { printf("  FAIL " __VA_ARGS__); g_fail++; } printf("\n"); } while (0)
+static int g_isolationFail = 0;
+static int g_reloadFail = 0;
+static int* g_group = &g_isolationFail;
+#define CHECK(cond, ...) do { if (cond) { printf("  ok   " __VA_ARGS__); } else { printf("  FAIL " __VA_ARGS__); g_fail++; (*g_group)++; } printf("\n"); } while (0)
 
 struct Mod {
     const char* file;
@@ -38,12 +45,12 @@ struct Mod {
 
 template <class F> static void bind(void* h, const char* n, F& f) {
     f = (F)dlsym(h, n);
-    if (!f) { printf("  FAIL dlsym %s: %s\n", n, dlerror()); g_fail++; }
+    if (!f) { printf("  FAIL dlsym %s: %s\n", n, dlerror()); g_fail++; (*g_group)++; }
 }
 
 static bool open_mod(Mod& m) {
     m.h = dlopen(m.file, RTLD_NOW | RTLD_LOCAL);
-    if (!m.h) { printf("  FAIL dlopen %s: %s\n", m.file, dlerror()); g_fail++; return false; }
+    if (!m.h) { printf("  FAIL dlopen %s: %s\n", m.file, dlerror()); g_fail++; (*g_group)++; return false; }
     bind(m.h, "AddrCounter", m.AddrCounter);
     bind(m.h, "GetCounter", m.GetCounter);
     bind(m.h, "SetCounter", m.SetCounter);
@@ -100,23 +107,27 @@ static bool copy_file(const char* from, const char* to) {
 
 int main(int argc, char** argv) {
     bool fresh = argc > 1 && strcmp(argv[1], "fresh") == 0;
-    printf("reload mode: %s\n", fresh ? "fresh file name per load" : "same file name");
+    bool reverse = argc > 2 && strcmp(argv[2], "reverse") == 0;
+    printf("reload mode: %s, load order: %s\n", fresh ? "fresh file name per load" : "same file name",
+           reverse ? "fx,server,client" : "client,server,fx");
     Mod mods[3] = {{"libclient.so", 0}, {"libserver.so", 1}, {"libfx.so", 2}};
 
-    for (int order = 0; order < 2; order++) {
-        printf("== load order %s\n", order == 0 ? "client,server,fx" : "fx,server,client");
-        g_log.clear();
-        for (int i = 0; i < 3; i++) open_mod(mods[order == 0 ? i : 2 - i]);
-        for (auto& m : mods) check_mod(m);
-        CHECK(g_counter == 9999, "main g_counter untouched=%d", g_counter);
-        CHECK(ModuleId() == -100, "main ModuleId untouched");
-        mods[0].SetCounter(42);
-        CHECK(mods[1].GetCounter() == 101 && mods[2].GetCounter() == 102, "write to client copy does not leak to server/fx");
-        CHECK(count_log("ctor client") == 1 && count_log("ctor server") == 1 && count_log("ctor fx") == 1, "one ctor per module");
-        for (auto& m : mods) { dlclose(m.h); m.h = nullptr; }
-        CHECK(count_log("dtor client") == 1 && count_log("dtor server") == 1 && count_log("dtor fx") == 1,
-              "dtor ran at dlclose (log: %zu entries)", g_log.size());
-    }
+    // One load order per process: dlclose does not unload, so a second order in the same process would reuse instances.
+    printf("== isolation\n");
+    for (int i = 0; i < 3; i++) open_mod(mods[reverse ? 2 - i : i]);
+    for (auto& m : mods) check_mod(m);
+    CHECK(g_counter == 9999, "main g_counter untouched=%d", g_counter);
+    CHECK(ModuleId() == -100, "main ModuleId untouched");
+    mods[0].SetCounter(42);
+    CHECK(mods[1].GetCounter() == 101 && mods[2].GetCounter() == 102, "write to client copy does not leak to server/fx");
+    CHECK(g_counter == 9999, "write to client copy does not leak to main");
+    CHECK(count_log("ctor client") == 1 && count_log("ctor server") == 1 && count_log("ctor fx") == 1, "one ctor per module");
+    mods[0].SetCounter(100);
+    g_group = &g_reloadFail;
+    for (auto& m : mods) { dlclose(m.h); m.h = nullptr; }
+    printf("== unload\n");
+    CHECK(count_log("dtor client") == 1 && count_log("dtor server") == 1 && count_log("dtor fx") == 1,
+          "dtor ran at dlclose (log: %zu entries)", g_log.size());
 
     printf("== reload server 100 times (client stays loaded)\n");
     open_mod(mods[0]);
@@ -145,7 +156,9 @@ int main(int argc, char** argv) {
     if (fresh) { copy_file("libserver.so", "libserver.last.so"); mods[1].file = "libserver.last.so"; }
     open_mod(mods[1]);
     CHECK(*mods[1].LocalStatic() == 501, "function-local static reset after reload (=%d)", *mods[1].LocalStatic());
+    g_group = &g_isolationFail;
     CHECK(mods[0].GetCounter() == 100, "client copy unaffected by server reloads (=%d)", mods[0].GetCounter());
+    g_group = &g_reloadFail;
     size_t heapN = heap_top(); int tableN = table_size();
     printf("  heap top after 1 cycle=%zu, 10=%zu, 100=%zu (growth per cycle after 10: %.0f bytes)\n", heap0, heap10, heapN,
            (double)(heapN - heap10) / 90.0);
@@ -156,6 +169,9 @@ int main(int argc, char** argv) {
 #endif
     printf("  pad sum=%d\n", mods[1].PadSum());
 
+    printf("ISOLATION %s (%d failures)\n", g_isolationFail ? "FAIL" : "PASS", g_isolationFail);
+    printf("RELOAD %s (%d failures)\n", g_reloadFail ? "FAIL" : "PASS", g_reloadFail);
     printf("RESULT %s (%d failures)\n", g_fail ? "FAIL" : "PASS", g_fail);
+    g_mainReturned = true;
     return g_fail ? 1 : 0;
 }

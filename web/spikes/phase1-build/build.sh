@@ -23,7 +23,7 @@ if [ ! -f /deps/mpg123/lib/libmpg123.a ]; then
      && emmake make -s -j8 && emmake make -s install) >/dev/null 2>&1
 fi
 
-rm -rf $BUILD
+rm -rf $BUILD/* $BUILD/.[!.]* 2>/dev/null
 cmake -S "$ROOT" -B $BUILD -DCMAKE_TOOLCHAIN_FILE="$ROOT/web/cmake/emscripten-toolchain.cmake" \
   -C "$ROOT/web/cmake/web-cache.cmake" -DMPG123_PREFIX=/deps/mpg123 \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_CXX_FLAGS="-ferror-limit=0" -DCMAKE_C_FLAGS="-ferror-limit=0" \
@@ -38,3 +38,8 @@ python3 census.py $BUILD $OUT/pass1 | sed 's/^/pass1 (as is): /' | tee -a $OUT/s
 # Pass 2 goes past missing system headers and one glibc name, to count the errors behind them.
 python3 census.py $BUILD $OUT/pass2 -I$HERE/probe -DPTHREAD_MUTEX_RECURSIVE_NP=PTHREAD_MUTEX_RECURSIVE \
   | sed 's/^/pass2 (probe headers): /' | tee -a $OUT/status.txt
+
+python3 classify.py $OUT | tee $OUT/table.md
+for f in $(find $BUILD -name 'libClientFx.fxd' -o -name 'libCRes.so' -o -name 'libSRes.so' | sort); do
+  printf '%-40s raw %9d  gzip %9d\n' "${f#$BUILD/}" "$(stat -c %s $f)" "$(gzip -9c $f | wc -c)"
+done | tee $OUT/module-sizes.txt
