@@ -1,0 +1,58 @@
+<!doctype html><meta charset="utf-8"><title>OPFS spike</title>
+<input id="dir" type="file" webkitdirectory multiple>
+<pre id="log"></pre>
+<script type="module">
+const log = (s) => { document.getElementById('log').textContent += s + '\n'; };
+const input = document.getElementById('dir');
+
+function work(script, msg) {
+  return new Promise((resolve) => {
+    const w = new Worker(script, { type: 'module' });
+    const progress = [];
+    w.onmessage = (e) => {
+      if (e.data.progress) { progress.push(e.data.progress); log(JSON.stringify(e.data.progress)); return; }
+      w.terminate(); resolve({ ...e.data, progress });
+    };
+    w.onerror = (e) => { w.terminate(); resolve({ error: e.message || 'worker error' }); };
+    w.postMessage(msg);
+  });
+}
+const withTimeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r('timeout'), ms))]);
+
+window.spike = {
+  pickedFiles: () => [...input.files].map((f) => ({ rel: f.webkitRelativePath, size: f.size })),
+  async quota() {
+    const e = await navigator.storage.estimate();
+    return { quota: e.quota, usage: e.usage, persisted: await navigator.storage.persisted() };
+  },
+  async persist() {
+    try { return await withTimeout(navigator.storage.persist(), 5000); } catch (e) { return String(e); }
+  },
+  async clear() {
+    const root = await navigator.storage.getDirectory();
+    for await (const name of root.keys()) await root.removeEntry(name, { recursive: true });
+  },
+  copy(only) {
+    // WebKit clears webkitRelativePath when a File goes to a Worker, so send the path too.
+    const files = [...input.files].filter((f) => !only || only.includes(f.name));
+    return work('copy-worker.js', { files, paths: files.map((f) => f.webkitRelativePath) });
+  },
+  async copyWritable() {
+    // Page-side path with createWritable() and pipeTo(), for comparison.
+    const root = await navigator.storage.getDirectory();
+    if (!('createWritable' in FileSystemFileHandle.prototype)) return { error: 'createWritable missing' };
+    const t0 = performance.now(); let bytes = 0;
+    try {
+      for (const f of input.files) {
+        const fh = await root.getFileHandle('w-' + f.name.toLowerCase(), { create: true });
+        await f.stream().pipeTo(await fh.createWritable());
+        bytes += f.size;
+      }
+    } catch (e) { return { error: `${e.name}: ${e.message}`, bytes, ms: performance.now() - t0 }; }
+    return { bytes, ms: performance.now() - t0 };
+  },
+  list: () => work('read-worker.js', { op: 'list' }),
+  readOpfs: (seconds) => work('read-worker.js', { op: 'opfs', seconds }),
+  readFiles: (seconds) => work('read-worker.js', { op: 'files', seconds, files: [...input.files] }),
+};
+</script>
