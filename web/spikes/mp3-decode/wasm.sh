@@ -16,7 +16,14 @@ for f in out/wasm/*.wasm; do
   printf '%-32s raw %8d  gzip %8d  brotli-ish(xz) %8d\n' "$f" "$(stat -c %s $f)" "$(gzip -9c $f | wc -c)" "$(xz -9c $f | wc -c)"
 done | tee out/wasm-sizes.txt
 for d in mpg123 minimp3; do
-  for f in mono64 stereo128; do
+  for f in mono64 stereo128 stereo22k; do
     node run-node.js $d out/mp3/$f.mp3 out/pcm/$f.wasm-$d.pcm 5
   done
 done | tee out/wasm-node-results.txt
+
+for f in mono64:1 stereo128:2 stereo22k:2; do
+  n=${f%:*}; c=${f#*:}
+  for t in native-mpg123-auto wasm-mpg123 native-minimp3 wasm-minimp3; do
+    echo "$n native-mpg123-generic vs $t: $(python3 compare.py out/pcm/$n.native-mpg123-generic.pcm out/pcm/$n.$t.pcm $c)"
+  done
+done | tee out/compare.txt

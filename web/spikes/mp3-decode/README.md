@@ -17,9 +17,12 @@ Synthetic only. A survey of the retail `.rez` files (read only, formats only) fo
 | Sound.rez | 2 | 44100 | 112 kbps | 23 |
 | Sound.rez | 2 | 22050 | 64 kbps | 13 |
 
-That is about 77 MB of MP3 data. `native.sh` generates two matching clips with ffmpeg and LAME:
-`mono64.mp3` (10 s, mono, 44.1 kHz, 64 kbps, a sweep with noise) and `stereo128.mp3` (120 s, stereo,
-44.1 kHz, 128 kbps).
+That is about 77 MB of MP3 data. **None of the 2,133 retail MP3 streams starts with a Xing, Info or
+LAME header frame.** `native.sh` generates three matching clips with ffmpeg and LAME, without a
+Xing frame (`-write_xing 0`):
+- `mono64.mp3`: 10 s, mono, 44.1 kHz, 64 kbps, a sweep with noise;
+- `stereo128.mp3`: 120 s, stereo, 44.1 kHz, 128 kbps;
+- `stereo22k.mp3`: 30 s, stereo, 22.05 kHz, 64 kbps. This is MPEG-2 (LSF), a different decoder path.
 
 ## How
 
@@ -51,32 +54,36 @@ Versions:
 
 ### Output (reference: native mpg123, generic CPU)
 
-| Decoder | mono64 | stereo128 |
-|---|---|---|
-| native mpg123, NEON | max diff 1, 121.8 dB | max diff 1, 122.5 dB |
-| wasm mpg123 | same sample count, max diff 1, 117.7 dB | same sample count, max diff 1, 118.3 dB |
-| native minimp3 | +1152 samples, offset 1152, max diff 1, 116.9 dB | +1152 samples, max diff 1, 117.2 dB |
-| wasm minimp3 | +1152 samples, offset 1152, max diff 1, 116.8 dB | +1152 samples, max diff 1, 117.2 dB |
+All decoders give the **same sample count** as the reference on all three clips, with no offset.
+They agree to ±1 LSB (rounding):
 
-All decoders agree to ±1 LSB (rounding). mpg123 is not bit exact across builds, but the difference
-cannot be heard. **minimp3's frame API keeps the encoder delay and padding**: 1152 more samples at
-the start. mpg123 removes them (gapless, from the LAME tag). On a looped sound, minimp3 would add a
-26 ms gap unless the code uses `mp3dec_ex` or trims by hand.
+| Decoder | mono64 | stereo128 | stereo22k |
+|---|---|---|---|
+| native mpg123, NEON | 121.8 dB | 122.5 dB | 123.6 dB |
+| wasm mpg123 | 117.7 dB | 118.3 dB | 120.2 dB |
+| native minimp3 | 116.9 dB | 117.2 dB | 118.5 dB |
+| wasm minimp3 | 116.8 dB | 117.2 dB | 118.5 dB |
 
-### Speed (times realtime, higher is faster)
+(PSNR against native generic mpg123; the max absolute difference is 1 in every case.)
 
-| Run | mpg123 mono64 | mpg123 stereo128 | minimp3 mono64 | minimp3 stereo128 |
-|---|---|---|---|---|
-| native, NEON | 4053 | 2372 | — | — |
-| native, generic C | 3131 | 1552 | 3711 | 2280 |
-| wasm, Node | 2362 | 1291 | 1784 | 1172 |
-| wasm, Chromium | 2229 | 1305 | 1734 | 1198 |
-| wasm, Firefox | 1254 | 1237 | 2011 | 1189 |
-| wasm, WebKit | 1672 | 1364 | 1676 | 1501 |
+A first run used clips with a LAME Xing frame. There, minimp3's frame API gave 1,152 samples (one
+frame) more than mpg123: it decodes the Xing frame as silence, and mpg123 skips it. The retail
+data has no Xing frame, so this does not matter for Tron. It matters only if new MP3s are added.
 
-Firefox and WebKit time in 1 ms steps, so the short clip is noisy. Wasm mpg123 is about 1.2× slower
-than native generic C and 1.8× slower than NEON. A 2-minute stereo track decodes in about 90 ms.
-All 77 MB of retail MP3 would decode in roughly 4 s of CPU in total.
+### Speed (times realtime, higher is faster; best of 5)
+
+| Run | mpg123 mono64 | mpg123 stereo128 | mpg123 stereo22k | minimp3 mono64 | minimp3 stereo128 | minimp3 stereo22k |
+|---|---|---|---|---|---|---|
+| native, NEON | 4087 | 2441 | 4562 | — | — | — |
+| native, generic C | 3145 | 1609 | 3444 | 3306 | 2252 | 4399 |
+| wasm, Node | 2176 | 1234 | 2162 | 1580 | 1156 | 2210 |
+| wasm, Chromium | 2181 | 1235 | 2386 | 1700 | 1166 | 2261 |
+| wasm, Firefox | 2006 | 1225 | 2313 | 1672 | 1154 | 2004 |
+| wasm, WebKit | 1672 | 1319 | 1769 | 1672 | 1412 | 2733 |
+
+Firefox and WebKit time in 1 ms steps, so the short clips are noisy. Wasm mpg123 is about 1.3×
+slower than native generic C and 2× slower than NEON. A 2-minute stereo track decodes in about
+95 ms. All 77 MB of retail MP3 would decode in roughly 4 s of CPU in total [E].
 
 ### Size (`decode.c` + decoder, `-O3`)
 
@@ -91,11 +98,11 @@ The decoder alone is about 249 KB (111 KB gzip) for mpg123 and 33 KB (17 KB gzip
 ## Recommendation
 
 **Use mpg123 1.33.7, built from source with `--with-cpu=generic`.** It is a drop-in: `mpeg3_decode`
-needs no change, the output matches the Linux build sample for sample in length, and gapless
-trimming stays the same. Speed is more than enough. The extra 111 KB gzip is small next to the
+needs no change, and it is the same decoder as the Linux build, so its output has the same length
+and the same handling of any Xing frame. Speed is more than enough. The extra 111 KB gzip is small next to the
 engine.
 
 Licence: the repository README describes the engine as a GPL release, and LGPL 2.1 code can be
 linked into GPL code. The repository has no licence file, so confirm this before you publish.
 Keep minimp3 (CC0) as the fallback if the licence becomes a problem. If you switch, use
-`mp3dec_ex` to keep gapless trimming.
+`mp3dec_ex`, which reads the Xing frame instead of decoding it [R, not tested].

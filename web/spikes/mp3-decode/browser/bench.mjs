@@ -19,7 +19,7 @@ const lines = [];
 for (const [name, type] of [['chromium', chromium], ['firefox', firefox], ['webkit', webkit]]) {
   const browser = await type.launch();
   for (const dec of ['mpg123', 'minimp3']) {
-    for (const clip of ['mono64', 'stereo128']) {
+    for (const clip of ['mono64', 'stereo128', 'stereo22k']) {
       const page = await browser.newPage();
       await page.goto('http://127.0.0.1:8124/');
       const out = await page.evaluate(async ({ dec, clip }) => {
