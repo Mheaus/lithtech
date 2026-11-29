@@ -34,38 +34,49 @@ There is no real sound device.
 
 Versions: Playwright 1.65.1 (2026-11-13), Chromium 159.0.8154.6, Firefox 159.0, WebKit 27.2 (the Linux build stands in for Safari), PulseAudio 16.1 (noble-updates, 2025-01-07). All engines ran at 44.1 kHz.
 
-## Results (`results.json`, 6 s per scenario, 19 effects; 12 in the block scenarios)
+## Results (`results.json`, generated with `python3 table.py`)
 
-Effect latency median / p95 in ms, and music dropout in ms:
+Each scenario runs 6 s and plays 19 effects (12 in the block scenarios). Each cell gives the effect latency, median / p95 in ms, then the music result:
+- "clean" means no glitch and no dropout;
+- "stop" is the time from `stop` to the first silent music sample;
+- "state" is the `AL_SOURCE_STATE` of a 500 ms sound, as the Worker reads it at the start and at the end of a 2 s block (1 = playing, 2 = stopped).
 
-| Scenario | Chromium | Firefox | WebKit |
+| Scenario | chromium 159.0.8154.6 | firefox 159.0 | webkit 27.2 |
 |---|---|---|---|
-| A steady | <2.9 / <2.9, no dropout | <2.9 / <2.9, none | <2.9 / 2.9, none |
-| B steady, ring 1024 (23 ms) | 5.8 / 14.5, **6 ms dropout** | 5.8 / 23.2, none | 5.8 / 8.7, none |
-| B steady, ring 2048 (46 ms) | 26 / 38, none | 29 / 46, none | 29 / 32, none |
-| B steady, ring 4096 (93 ms) | 73 / 84, none | 73 / 76, none | 76 / 81, none |
-| A, Worker blocked 2 s (level load) | <2.9, **no dropout**: music goes on | same | same |
-| B, Worker blocked 2 s, ring 2048 | 35 / 38, **1969 ms dropout** | 29 / 46, **1972 ms** | 29 / 32, **1969 ms** |
-| A, page main thread busy 100 ms every 300 ms | **78 / 81** | **76 / 99** | **84 / 102** |
-| B, same page jank | 26 / 38, none | 29 / 46, none | 29 / 32, none |
-| A, 60 ms engine hitch every 1 s | <2.9, none | <2.9, none | <2.9, none |
-| B, 60 ms hitch, ring 2048 | 26 / 38, **10 glitches, 65 ms dropout** | 29 / 58, **10 glitches, 48 ms** | 29 / 32, **8 glitches, 60 ms** |
-| B, 60 ms hitch, ring 4096 | 73 / 84, none | 76 / 93, none | 76 / 78, none |
-| A / B, busy frames (3–9 ms of work) | A <2.9 / ≤17; B like steady | | |
+| A steady | <2.9 / <2.9, clean | <2.9 / <2.9, clean | <2.9 / 2.9, clean |
+| A stop music at 3 s | <2.9 / 5.8, clean, stop <2.9 | <2.9 / 20.3, clean, stop <2.9 | <2.9 / 2.9, clean, stop <2.9 |
+| B stop music at 3 s, ring 2048 | 29 / 37.8, clean, stop 26.1 | 29 / 46.5, clean, stop 29 | 29 / 32, clean, stop 29 |
+| B steady, ring 2048 | 26.1 / 37.8, clean | 29 / 46.5, clean | 29 / 32, clean |
+| B steady, ring 1024 | 2.9 / 14.5, clean | 2.9 / 23.2, **2 glitches, 2.9 ms dropout** | 5.8 / 8.7, clean |
+| B steady, ring 4096 | 72.6 / 84.2, clean | 75.5 / 92.9, clean | 75.5 / 78.4, clean |
+| A worker blocked 2 s | <2.9 / <2.9, clean, state [1, 2] | <2.9 / <2.9, clean, state [1, 2] | <2.9 / 2.9, clean, state [1, 2] |
+| B worker blocked 2 s | 34.9 / 336.7, **2 glitches, 1951.9 ms dropout**, state [1, 1] | 29 / 330.9, **2 glitches, 1946.1 ms dropout**, state [1, 1] | 29 / 336.7, **2 glitches, 1954.8 ms dropout**, state [1, 1] |
+| A page jank 100 ms / 300 ms | 90 / 90, clean | 75.5 / 95.8, clean | 78.4 / 101.6, clean |
+| B page jank 100 ms / 300 ms | 26.1 / 37.8, clean | 26.1 / 46.5, clean | 29 / 32, clean |
+| A busy frames (3-9 ms work) | <2.9 / 11.7, clean | <2.9 / <2.9, clean | <2.9 / 2.9, clean |
+| B busy frames, ring 2048 | 26.1 / 34.9, clean | 26.1 / 46.5, clean | 29 / 32, **2 glitches, 4.4 ms dropout** |
+| A 60 ms hitch every 1 s | <2.9 / 11.6, clean | <2.9 / <2.9, clean | <2.9 / 2.9, clean |
+| B 60 ms hitch every 1 s, ring 2048 | 26.1 / 37.8, **10 glitches, 62.4 ms dropout** | 26.1 / 75.5, **8 glitches, 55.1 ms dropout** | 29 / 32, **10 glitches, 62.4 ms dropout** |
+| B 60 ms hitch every 1 s, ring 4096 | 72.6 / 84.2, clean | 75.5 / 92.9, clean | 75.5 / 78.4, clean |
 
-A had no music glitch in any scenario on any engine. The behaviour is the same on all three engines.
+How to read the table:
+- **Resolution.** "<2.9" means below the measurement resolution. The tap sees the Worker's marker once per render quantum (128 frames, 2.9 ms), and the browser runs the graph in device callbacks that can be larger (Chromium reports `baseLatency` 10 ms here). Design A is "below resolution", not "below 2.9 ms".
+- **Block scenarios.** The effect latency p95 of about 330 ms in "B worker blocked" is a measurement artefact: the onset detector matched the 500 ms test sound. The dropout figures are real.
+- **Runs differ a little.** A few B rows show small glitches in one run and none in the next (ring 1024, busy frames).
+
+Design A had no music glitch in any scenario on any engine. The command stream sends one message per engine frame (377–494 commands per run, with gain and position updates every frame). The PCM goes to the page once per buffer, as a transfer.
 
 ## What it means
 
 - **Recommend design A (commands to the page).**
-  - Its latency is below one render quantum while the page is idle.
+  - Its latency is below the measurement resolution while the page is idle. Its `stop` is also below resolution, against 26–29 ms for B with a 2048-frame ring.
   - Sounds that already play continue through Worker blocks. Level loads in this engine are synchronous and take seconds, which is the decisive case.
   - Web Audio does the resampling, the 3D panning (`PannerNode`), the gain and the looping off the engine thread. The engine API (buffers and sources, no queue) maps one to one onto it.
 - **A's weak point is main-thread jank.** Every command waits for the page's event loop: 100 ms of jank gave 75–100 ms of latency. With the engine in a Worker, the page does little more than forward input and present frames, so jank stays rare. Keep the page thin.
 - **Design B starves whenever the engine stops mixing.** A 2 s load gives 2 s of silence, and a 60 ms hitch glitches a 46 ms ring. A 93 ms ring survives the hitch, but costs about 75 ms of latency for every sound. B would need a mixer outside the engine thread (wasm pthreads), which the plan avoids. B is not affected by page jank.
 - **Implementation notes for A:**
   - Send PCM once with `alBufferData`, as a transfer.
-  - Keep source state (`AL_SOURCE_STATE`, the end of non-looping sounds) in a SAB that the page writes from `onended`. A blocked Worker never receives messages.
+  - Keep source state (`AL_SOURCE_STATE`, the end of non-looping sounds) in a SAB that the page writes from `onended`. A blocked Worker never receives messages. The spike proves this: in A, the Worker read "playing" then "stopped" across a 2 s block. In B the state stays "playing", because the mixer is blocked too.
   - Batch the commands of one frame into one `postMessage`.
   - Emscripten's own OpenAL needs the page's `AudioContext`, so a small custom `AL`/`ALC` shim in the Worker is the likely route. Its back end is the command stream.
 

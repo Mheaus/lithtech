@@ -6,8 +6,8 @@ let ac;
 
 // Design A: the page side of the OpenAL-like command stream.
 function commandPlayer(ac, musicBus, fxBus, state) {
-  const buffers = new Map();
-  return ({ data: m }) => {
+  const buffers = new Map(), sources = new Map();
+  const run = (m) => {
     if (m.op === 'buffer') {
       const b = new AudioBuffer({ length: m.pcm.length, sampleRate: m.rate, numberOfChannels: 1 });
       b.copyToChannel(m.pcm, 0);
@@ -15,17 +15,23 @@ function commandPlayer(ac, musicBus, fxBus, state) {
     } else if (m.op === 'play') {
       const src = new AudioBufferSourceNode(ac, { buffer: buffers.get(m.buf), loop: !!m.loop });
       const gain = new GainNode(ac, { gain: m.gain });
-      let node = src.connect(gain);
-      if (m.position) {
-        const [x, y, z] = m.position;
-        node = node.connect(new PannerNode(ac, { panningModel: 'equalpower', positionX: x, positionY: y, positionZ: z }));
-      }
-      node.connect(m.bus === 0 ? musicBus : fxBus);
+      const [x, y, z] = m.position || [0, 0, -1];
+      const panner = new PannerNode(ac, { panningModel: 'equalpower', positionX: x, positionY: y, positionZ: z });
+      src.connect(gain);
+      // The music bus feeds the glitch detector, so it skips the panner.
+      if (m.bus === 0) gain.connect(musicBus); else gain.connect(panner).connect(fxBus);
+      sources.set(m.src, { src, gain, panner });
       Atomics.store(state, m.src, 1);
-      src.onended = () => Atomics.store(state, m.src, 2);
+      src.onended = () => { Atomics.store(state, m.src, 2); sources.delete(m.src); };
       src.start();
+    } else if (m.op === 'stop') sources.get(m.src)?.src.stop();
+    else if (m.op === 'gain') { const s = sources.get(m.src); if (s) s.gain.gain.value = m.value; }
+    else if (m.op === 'position') {
+      const s = sources.get(m.src);
+      if (s) [s.panner.positionX.value, s.panner.positionY.value, s.panner.positionZ.value] = m.value;
     }
   };
+  return ({ data: m }) => (m.op === 'batch' ? m.cmds.forEach(run) : run(m));
 }
 
 window.spike = {
@@ -35,8 +41,8 @@ window.spike = {
     for (let i = 0; i < 50 && ac.state !== 'running'; i++) { await ac.resume(); await new Promise((r) => setTimeout(r, 100)); }
     return { state: ac.state, sampleRate: ac.sampleRate, baseLatency: ac.baseLatency, outputLatency: ac.outputLatency };
   },
-  async run({ design, seconds = 6, blockAt = 0, blockMs = 0, jankMs = 0, target = 2048, workMs = 0, hitchMs = 0 }) {
-    const issue = new SharedArrayBuffer(8), srcState = new SharedArrayBuffer(4 * 1024);
+  async run({ design, seconds = 6, blockAt = 0, blockMs = 0, jankMs = 0, target = 2048, workMs = 0, hitchMs = 0, stopAt = 0 }) {
+    const issue = new SharedArrayBuffer(16), srcState = new SharedArrayBuffer(4 * 1024);
     const hdr = new SharedArrayBuffer(16), ring = new SharedArrayBuffer(16384 * 2 * 4);
     const tap = new AudioWorkletNode(ac, 'tap', { numberOfInputs: 2, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { issue, musicHz: MUSIC_HZ } });
     tap.connect(ac.destination);
@@ -56,7 +62,7 @@ window.spike = {
     const done = await new Promise((resolve) => {
       worker.onmessage = (e) => (e.data.op === 'done' ? resolve(e.data) : onCommand(e));
       worker.onerror = (e) => resolve({ error: e.message });
-      worker.postMessage({ design, rate: ac.sampleRate, musicHz: MUSIC_HZ, issue, srcState, hdr, ring, seconds, blockAt, blockMs, target, workMs, hitchMs });
+      worker.postMessage({ design, rate: ac.sampleRate, musicHz: MUSIC_HZ, issue, srcState, hdr, ring, seconds, blockAt, blockMs, target, workMs, hitchMs, stopAt });
     });
     clearInterval(jank);
     await new Promise((r) => setTimeout(r, 300));

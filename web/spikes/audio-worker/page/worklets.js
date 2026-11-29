@@ -25,7 +25,8 @@ class RingPlayer extends AudioWorkletProcessor {
 }
 
 // Measures the graph output. Input 0: music, a continuous sine. Input 1: sound effects.
-// issue[0] holds the sequence number of the last effect that the Worker started; issue[1] is 1 after it stops.
+// issue[0]: sequence number of the last effect that the Worker started. issue[1]: 1 after the Worker stops.
+// issue[2]: 1 after the Worker stops the music.
 class Tap extends AudioWorkletProcessor {
   constructor({ processorOptions }) {
     super();
@@ -33,17 +34,29 @@ class Tap extends AudioWorkletProcessor {
     this.k = 2 * Math.cos((2 * Math.PI * processorOptions.musicHz) / sampleRate);
     this.p1 = 0; this.p2 = 0; this.musicSeen = false;
     this.lastSeq = 0; this.issueFrames = {}; this.onsets = [];
+    this.stopIssued = null; this.musicSilentAt = null;
     this.silent = 1e9; this.glitches = []; this.lastGlitch = -1e9; this.zeroRun = 0; this.dropoutFrames = 0;
     this.port.onmessage = () => this.port.postMessage({
       issueFrames: this.issueFrames, onsets: this.onsets, glitches: this.glitches.length,
       glitchFrames: this.glitches.slice(0, 50), dropoutFrames: this.dropoutFrames, endFrame: currentFrame,
+      stopIssued: this.stopIssued, musicSilentAt: this.musicSilentAt,
     });
   }
   process([music, fx]) {
     if (Atomics.load(this.issue, 1)) return true;
     const seq = Atomics.load(this.issue, 0);
     if (seq !== this.lastSeq) { this.issueFrames[seq] = currentFrame; this.lastSeq = seq; }
-    const m = music[0], n = 128;
+    const n = 128;
+    if (this.stopIssued === null && Atomics.load(this.issue, 2)) this.stopIssued = currentFrame;
+    if (this.stopIssued !== null) {
+      // After a stop, only look for the first silent sample of the music.
+      if (this.musicSilentAt === null) {
+        const m = music[0];
+        if (!m) this.musicSilentAt = currentFrame;
+        else for (let i = 0; i < n; i++) if (Math.abs(m[i]) < 1e-6 && Math.abs(m[Math.min(i + 1, n - 1)]) < 1e-6) { this.musicSilentAt = currentFrame + i; break; }
+      }
+    }
+    const m = this.stopIssued === null ? music[0] : null;
     if (m) for (let i = 0; i < n; i++) {
       const s = m[i];
       if (Math.abs(s) > 1e-4) this.musicSeen = true;

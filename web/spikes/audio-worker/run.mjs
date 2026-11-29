@@ -5,6 +5,8 @@ import { open, pipeConsole } from '../common/browsers.mjs';
 const engines = (process.env.ENGINES || 'chromium,firefox,webkit').split(',');
 const SCENARIOS = [
   { name: 'A steady', design: 'commands' },
+  { name: 'A stop music at 3 s', design: 'commands', stopAt: 3000 },
+  { name: 'B stop music at 3 s, ring 2048', design: 'ring', target: 2048, stopAt: 3000 },
   { name: 'B steady, ring 2048', design: 'ring', target: 2048 },
   { name: 'B steady, ring 1024', design: 'ring', target: 1024 },
   { name: 'B steady, ring 4096', design: 'ring', target: 4096 },
@@ -52,7 +54,9 @@ for (const engine of engines) {
       musicDropoutMs: +((out.tap.dropoutFrames / rate) * 1000).toFixed(1),
       ringUnderrunMs: sc.design === 'ring' ? +((out.underrunFrames / rate) * 1000).toFixed(1) : null,
       effectsPlayed: out.done.fx, lateFrames: out.done.lateFrames, frames: out.done.frames,
-      stateSeenAfterBlock: out.done.stateSeenWhileBlocked,
+      sourceStateBlockStartEnd: sc.blockMs ? [out.done.stateAtBlockStart, out.done.stateAtBlockEnd] : undefined,
+      stopLatencyMs: sc.stopAt && out.tap.musicSilentAt != null ? +(((out.tap.musicSilentAt - out.tap.stopIssued) / rate) * 1000).toFixed(1) : undefined,
+      commands: out.done.commands,
     };
     r.scenarios[sc.name] = row;
     console.log(engine, sc.name.padEnd(40), JSON.stringify(row));
