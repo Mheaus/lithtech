@@ -91,6 +91,9 @@ def main():
             names |= needed(side)
         # main, and the CRes string lookup that CShell finds with dlsym.
         names |= {'main', 'LoadString'}
+        # The side modules import __stack_pointer. Without assertions, wasm-metadce keeps only the
+        # exports in this list (the side modules are not on the link line), and drops it.
+        names |= {'__stack_pointer'}
         with open(out, 'w') as f:
             json.dump(sorted('_' + n for n in names), f, indent=0)
     elif mode == '--unresolved':
