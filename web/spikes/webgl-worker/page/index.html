@@ -1,0 +1,77 @@
+<!doctype html><meta charset="utf-8"><title>WebGL 2 in a Worker</title>
+<style>body{margin:0;background:#333}canvas{display:block;width:256px;height:128px}</style>
+<canvas id="c" width="256" height="128" tabindex="0"></canvas>
+<script type="module">
+import { createRing, push, TYPES } from './input-ring.js';
+import { createRenderer } from './draw.js';
+
+const canvas = document.getElementById('c');
+const ring = createRing();
+const status = new Int32Array(new SharedArrayBuffer(4));
+const lock = { requested: 0, changes: 0, errors: 0, locked: false };
+const pageInput = { moves: 0, dx: 0, dy: 0, keys: 0 };
+const forwarded = { moves: 0, dx: 0, dy: 0, keys: 0 };
+let bitmapCtx = null, bitmapsShown = 0;
+let worker = null, reportWaiter = null;
+
+function forward(kind, fields, type, a, b) {
+  worker?.postMessage({ type: 'input', kind, ...fields });
+  push(ring, type, a, b);
+}
+document.addEventListener('mousemove', (e) => {
+  pageInput.moves++; pageInput.dx += e.movementX; pageInput.dy += e.movementY;
+  forwarded.moves++; forwarded.dx += e.movementX; forwarded.dy += e.movementY;
+  forward('move', { dx: e.movementX, dy: e.movementY }, TYPES.move, e.movementX, e.movementY);
+});
+canvas.addEventListener('mousedown', (e) => forward('down', { button: e.button }, TYPES.down, e.button));
+document.addEventListener('keydown', (e) => {
+  e.preventDefault();
+  pageInput.keys++; forwarded.keys++;
+  forward('key', { code: e.code }, TYPES.key, e.keyCode);
+});
+canvas.addEventListener('click', () => {
+  lock.requested++;
+  try {
+    const p = canvas.requestPointerLock();
+    p?.catch?.((err) => { lock.errors++; lock.lastError = `${err.name}: ${err.message}`; });
+  } catch (err) { lock.errors++; lock.lastError = String(err); }
+});
+document.addEventListener('pointerlockchange', () => { lock.changes++; lock.locked = document.pointerLockElement === canvas; });
+document.addEventListener('pointerlockerror', () => { lock.errors++; });
+
+window.spike = {
+  start(mode) {
+    return new Promise((resolve) => {
+      let off = null;
+      if (mode === 'bitmap') bitmapCtx = canvas.getContext('bitmaprenderer');
+      else if (!canvas.transferControlToOffscreen) { resolve({ error: 'no transferControlToOffscreen' }); return; }
+      else off = canvas.transferControlToOffscreen();
+      worker = new Worker('worker.js', { type: 'module' });
+      worker.onmessage = ({ data }) => {
+        if (data.type === 'frame') { bitmapCtx.transferFromImageBitmap(data.bmp); bitmapsShown++; }
+        else if (data.type === 'ready') resolve(data);
+        else if (data.type === 'report') { (reportWaiter || resolve)(data); reportWaiter = null; }
+      };
+      worker.onerror = (e) => resolve({ error: e.message });
+      worker.postMessage({ type: 'init', canvas: off, ring, status }, off ? [off] : []);
+    });
+  },
+  // Main-thread renderer, for engines without WebGL in a Worker.
+  startOnPage() {
+    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true });
+    if (!gl) return { error: 'no webgl2 on page' };
+    const r = createRenderer(gl); r.frame(1);
+    return { info: r.info, probe: r.probe() };
+  },
+  run(mode, seconds) {
+    forwarded.moves = forwarded.dx = forwarded.dy = forwarded.keys = 0;
+    return new Promise((resolve) => { reportWaiter = resolve; worker.postMessage({ type: 'run', mode, seconds }); });
+  },
+  frame: () => Atomics.load(status, 0),
+  lock: () => ({ ...lock, element: document.pointerLockElement?.id ?? null }),
+  pageInput: () => ({ ...pageInput }),
+  forwarded: () => ({ ...forwarded, bitmapsShown }),
+  resetPageInput() { pageInput.moves = pageInput.dx = pageInput.dy = pageInput.keys = 0; },
+  unlock() { document.exitPointerLock(); },
+};
+</script>
