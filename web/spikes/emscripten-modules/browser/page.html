@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>dlopen spike</title>
+<pre id="out"></pre>
+<script>
+// Query: ?dir=run-m2-hidden&mode=fresh&where=main|worker
+(() => {
+const q = new URLSearchParams(location.search);
+const dir = q.get('dir'), mode = q.get('mode') || 'same', order = q.get('order') || 'forward', where = q.get('where') || 'main';
+window.__lines = [];
+window.__done = false;
+const emit = (l) => { window.__lines.push(l); document.getElementById('out').textContent += l + '\n'; };
+if (where === 'worker') {
+  const w = new Worker('worker.js?dir=' + dir + '&mode=' + mode + '&order=' + order);
+  w.onmessage = (e) => { if (e.data.line !== undefined) emit(e.data.line); if (e.data.done) window.__done = true; };
+  w.onerror = (e) => { emit("worker error: " + e.message); window.__done = true; };
+} else {
+  window.Module = {
+    arguments: [mode, order],
+    locateFile: (p) => '/out/' + dir + '/' + p,
+    sideModules: undefined,
+    print: emit, printErr: emit,
+    onExit: (c) => { emit("exit " + c); window.__done = true; },
+    onAbort: (r) => { emit("abort " + r); window.__done = true; },
+  };
+  const orig = fetch;
+  window.fetch = (u, o) => orig(typeof u === 'string' && !u.startsWith('/') ? '/out/' + dir + '/' + u : u, o);
+  const s = document.createElement('script');
+  s.src = '/out/' + dir + '/main.js';
+  s.onerror = () => { emit("script load failed"); window.__done = true; };
+  document.body.appendChild(s);
+}
+})();
+</script>
