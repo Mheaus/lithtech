@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>smoke</title>
+<input id="dir" type="file" webkitdirectory multiple>
+<script>
+window.results = {};
+async function storage() {
+  const r = { isolated: crossOriginIsolated, sab: typeof SharedArrayBuffer };
+  try { const e = await navigator.storage.estimate(); r.quota = e.quota; r.usage = e.usage; } catch (e) { r.estimateError = String(e); }
+  try { const d = await navigator.storage.getDirectory(); r.opfs = !!d; } catch (e) { r.opfsError = String(e); }
+  try { r.persisted = await navigator.storage.persisted(); } catch (e) { r.persistedError = String(e); }
+  return r;
+}
+function workerCheck() {
+  return new Promise((resolve) => {
+    const w = new Worker('worker.js');
+    const c = document.createElement('canvas');
+    const off = c.transferControlToOffscreen();
+    w.onmessage = (e) => resolve(e.data);
+    w.onerror = (e) => resolve({ error: e.message });
+    w.postMessage({ canvas: off }, [off]);
+  });
+}
+async function audioCheck() {
+  const ac = new AudioContext();
+  const t0 = ac.currentTime;
+  try { await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 1000))]); } catch {}
+  await new Promise(r => setTimeout(r, 500));
+  return { state: ac.state, advanced: ac.currentTime - t0, sampleRate: ac.sampleRate, baseLatency: ac.baseLatency, outputLatency: ac.outputLatency, worklet: !!ac.audioWorklet };
+}
+function dirFiles() {
+  return [...document.getElementById('dir').files].map(f => ({ name: f.name, rel: f.webkitRelativePath, size: f.size }));
+}
+</script>
