@@ -89,7 +89,8 @@ def main():
         names = set()
         for side in sides:
             names |= needed(side)
-        names |= {'main'}
+        # main, and the CRes string lookup that CShell finds with dlsym.
+        names |= {'main', 'LoadString'}
         with open(out, 'w') as f:
             json.dump(sorted('_' + n for n in names), f, indent=0)
     elif mode == '--unresolved':
