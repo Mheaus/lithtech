@@ -6,7 +6,7 @@ import { expected, probePoints } from './page/draw.js';
 const headless = !process.env.HEADED;
 const engines = (process.env.ENGINES || 'chromium,firefox,webkit').split(',');
 const MODES = (process.env.MODES || 'raf,timeout,blocking,bitmap').split(',');
-const SECONDS = 5;
+const SECONDS = +(process.env.SECONDS_PER_MODE || 5);
 const TOL = 10;
 const { server, origin } = await serve(new URL('page', import.meta.url).pathname);
 const exp = expected();

@@ -72,7 +72,7 @@ Design A had no music glitch in any scenario on any engine. The command stream s
   - Its latency is below the measurement resolution while the page is idle. Its `stop` is also below resolution, against 26–29 ms for B with a 2048-frame ring.
   - Sounds that already play continue through Worker blocks. Level loads in this engine are synchronous and take seconds, which is the decisive case.
   - Web Audio does the resampling, the 3D panning (`PannerNode`), the gain and the looping off the engine thread. The engine API (buffers and sources, no queue) maps one to one onto it.
-- **A's weak point is main-thread jank.** Every command waits for the page's event loop: 100 ms of jank gave 75–100 ms of latency. With the engine in a Worker, the page does little more than forward input and present frames, so jank stays rare. Keep the page thin.
+- **A's weak point is main-thread jank.** Every command waits for the page's event loop: 100 ms of jank gave 75–102 ms of latency. With the engine in a Worker, the page does little more than forward input and present frames, so jank stays rare. Keep the page thin.
 - **Design B starves whenever the engine stops mixing.** A 2 s load gives 2 s of silence, and a 60 ms hitch glitches a 46 ms ring. A 93 ms ring survives the hitch, but costs about 75 ms of latency for every sound. B would need a mixer outside the engine thread (wasm pthreads), which the plan avoids. B is not affected by page jank.
 - **Implementation notes for A:**
   - Send PCM once with `alBufferData`, as a transfer.
