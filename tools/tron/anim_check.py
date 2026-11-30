@@ -146,7 +146,30 @@ def animation_file_names(text):
     return names
 
 
+SCRIPT_ANIM = re.compile(rb"(?:anim\s*=\s*|cineract(?:loop)?\s+)([A-Za-z0-9_+\-]+)", re.I)
+
+
+def check_worlds(game_dir):
+    data = Data(game_dir)
+    models = Models(data)
+    known = set()
+    for key in data.index:
+        if key.endswith(".LTB") and (key.startswith("CHARS/") or key.startswith("PROPS/")):
+            known |= {n.lower() for n in models.animations(key)[0]}
+    problems = 0
+    for key in sorted(k for k in data.index if k.startswith("WORLDS/RETAILSINGLEPLAYER/") and k.endswith(".DAT")):
+        raw = data.get(key)
+        names = sorted({m.group(1).decode("latin-1") for m in SCRIPT_ANIM.finditer(raw)})
+        gone = [n for n in names if n.lower() not in known]
+        print(f"{key}: {len(names)} scripted animations" + (f", in no model: {' '.join(gone)}" if gone else ""))
+        problems += len(gone)
+    print(f"{problems} problems")
+
+
 def main():
+    if sys.argv[1] == "--worlds":
+        check_worlds(sys.argv[2])
+        return
     game_dir = sys.argv[1]
     only = re.compile(sys.argv[2], re.I) if len(sys.argv) > 2 else None
     data = Data(game_dir)
