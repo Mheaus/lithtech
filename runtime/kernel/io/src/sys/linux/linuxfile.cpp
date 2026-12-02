@@ -513,6 +513,8 @@ struct UnixTreeSearch
 
 	bool GetNextFile(LTFindInfo *pInfo) 
 	{
+		if (m_pDir == nullptr)
+			return false;
 		errno = 0;
 		bool found = false;
 		dirent *pEntry = readdir(this->m_pDir);
@@ -550,7 +552,8 @@ struct UnixTreeSearch
 
 	~UnixTreeSearch()
 	{
-		closedir(m_pDir);
+		if (m_pDir != nullptr)
+			closedir(m_pDir);
 	};
 };
 
