@@ -1,0 +1,841 @@
+{
+  "chromium": {
+    "version": "159.0.8154.6",
+    "headless": false,
+    "modes": {
+      "raf": {
+        "texturesOkInWorker": true,
+        "pageResponsive": [
+          {
+            "evalAndRafMs": 3,
+            "rafMs": 0,
+            "workerFrame": 19
+          },
+          {
+            "evalAndRafMs": 3,
+            "rafMs": 0,
+            "workerFrame": 25
+          },
+          {
+            "evalAndRafMs": 3,
+            "rafMs": 0,
+            "workerFrame": 31
+          }
+        ],
+        "forwardedDuringRun": {
+          "moves": 80,
+          "dx": 160,
+          "dy": 40,
+          "keys": 2,
+          "bitmapsShown": 0
+        },
+        "inputSpansRun": true,
+        "pointerLock": {
+          "requested": 1,
+          "changes": 1,
+          "errors": 0,
+          "locked": true,
+          "element": "c"
+        },
+        "lockedPageInput": {
+          "moves": 40,
+          "dx": -80,
+          "dy": -70,
+          "keys": 0
+        },
+        "moveMs": 1302,
+        "frames": 294,
+        "fps": 58.6,
+        "texturesOkAtEnd": true,
+        "screenTexturesOk": true,
+        "screenshots": [
+          {
+            "workerFrame": 37,
+            "workerFrameAfter": 39,
+            "shotMs": 29,
+            "shownFrameMod256": 39,
+            "stripBlue": 255
+          },
+          {
+            "workerFrame": 59,
+            "workerFrameAfter": 60,
+            "shotMs": 18,
+            "shownFrameMod256": 60,
+            "stripBlue": 255
+          },
+          {
+            "workerFrame": 77,
+            "workerFrameAfter": 78,
+            "shotMs": 14,
+            "shownFrameMod256": 77,
+            "stripBlue": 255
+          }
+        ],
+        "screenFollows": true,
+        "stripVisible": true,
+        "pageInput": {
+          "moves": 80,
+          "dx": 160,
+          "dy": 40,
+          "keys": 2
+        },
+        "worker": {
+          "viaMessage": {
+            "moves": 81,
+            "dx": 160,
+            "dy": 40,
+            "keys": 2
+          },
+          "viaRing": {
+            "moves": 81,
+            "dx": 160,
+            "dy": 40,
+            "keys": 2
+          },
+          "maxMovesPerFrame": 1,
+          "framesWithSeveralMoves": 0
+        }
+      },
+      "timeout": {
+        "texturesOkInWorker": true,
+        "pageResponsive": [
+          {
+            "evalAndRafMs": 3,
+            "rafMs": 0,
+            "workerFrame": 18
+          },
+          {
+            "evalAndRafMs": 1,
+            "rafMs": 0,
+            "workerFrame": 24
+          },
+          {
+            "evalAndRafMs": 4,
+            "rafMs": 1,
+            "workerFrame": 30
+          }
+        ],
+        "forwardedDuringRun": {
+          "moves": 80,
+          "dx": 160,
+          "dy": 40,
+          "keys": 2,
+          "bitmapsShown": 0
+        },
+        "inputSpansRun": true,
+        "pointerLock": {
+          "requested": 1,
+          "changes": 1,
+          "errors": 0,
+          "locked": true,
+          "element": "c"
+        },
+        "lockedPageInput": {
+          "moves": 40,
+          "dx": -80,
+          "dy": -70,
+          "keys": 0
+        },
+        "moveMs": 1306,
+        "frames": 303,
+        "fps": 60.6,
+        "texturesOkAtEnd": true,
+        "screenTexturesOk": true,
+        "screenshots": [
+          {
+            "workerFrame": 37,
+            "workerFrameAfter": 38,
+            "shotMs": 18,
+            "shownFrameMod256": 38,
+            "stripBlue": 255
+          },
+          {
+            "workerFrame": 54,
+            "workerFrameAfter": 54,
+            "shotMs": 11,
+            "shownFrameMod256": 54,
+            "stripBlue": 255
+          },
+          {
+            "workerFrame": 70,
+            "workerFrameAfter": 71,
+            "shotMs": 8,
+            "shownFrameMod256": 70,
+            "stripBlue": 255
+          }
+        ],
+        "screenFollows": true,
+        "stripVisible": true,
+        "pageInput": {
+          "moves": 80,
+          "dx": 160,
+          "dy": 40,
+          "keys": 2
+        },
+        "worker": {
+          "viaMessage": {
+            "moves": 81,
+            "dx": 160,
+            "dy": 40,
+            "keys": 2
+          },
+          "viaRing": {
+            "moves": 81,
+            "dx": 160,
+            "dy": 40,
+            "keys": 2
+          },
+          "maxMovesPerFrame": 2,
+          "framesWithSeveralMoves": 5
+        }
+      },
+      "blocking": {
+        "texturesOkInWorker": true,
+        "pageResponsive": [
+          {
+            "evalAndRafMs": 2,
+            "rafMs": 0,
+            "workerFrame": 18
+          },
+          {
+            "evalAndRafMs": 1,
+            "rafMs": 0,
+            "workerFrame": 24
+          },
+          {
+            "evalAndRafMs": 2,
+            "rafMs": 0,
+            "workerFrame": 30
+          }
+        ],
+        "forwardedDuringRun": {
+          "moves": 80,
+          "dx": 160,
+          "dy": 40,
+          "keys": 2,
+          "bitmapsShown": 0
+        },
+        "inputSpansRun": true,
+        "pointerLock": {
+          "requested": 1,
+          "changes": 1,
+          "errors": 0,
+          "locked": true,
+          "element": "c"
+        },
+        "lockedPageInput": {
+          "moves": 40,
+          "dx": -80,
+          "dy": -70,
+          "keys": 0
+        },
+        "moveMs": 1315,
+        "frames": 297,
+        "fps": 59.4,
+        "texturesOkAtEnd": true,
+        "screenTexturesOk": true,
+        "screenshots": [
+          {
+            "workerFrame": 36,
+            "workerFrameAfter": 37,
+            "shotMs": 10,
+            "shownFrameMod256": 0,
+            "stripBlue": 255
+          },
+          {
+            "workerFrame": 52,
+            "workerFrameAfter": 54,
+            "shotMs": 28,
+            "shownFrameMod256": 0,
+            "stripBlue": 255
+          },
+          {
+            "workerFrame": 69,
+            "workerFrameAfter": 70,
+            "shotMs": 17,
+            "shownFrameMod256": 0,
+            "stripBlue": 255
+          }
+        ],
+        "screenFollows": false,
+        "stripVisible": true,
+        "pageInput": {
+          "moves": 80,
+          "dx": 160,
+          "dy": 40,
+          "keys": 2
+        },
+        "worker": {
+          "viaMessage": {
+            "moves": 1,
+            "dx": 0,
+            "dy": 0,
+            "keys": 0
+          },
+          "viaRing": {
+            "moves": 81,
+            "dx": 160,
+            "dy": 40,
+            "keys": 2
+          },
+          "maxMovesPerFrame": 2,
+          "framesWithSeveralMoves": 1
+        }
+      },
+      "bitmap": {
+        "texturesOkInWorker": true,
+        "pageResponsive": [
+          {
+            "evalAndRafMs": 3,
+            "rafMs": 2,
+            "workerFrame": 18
+          },
+          {
+            "evalAndRafMs": 16,
+            "rafMs": 15,
+            "workerFrame": 25
+          },
+          {
+            "evalAndRafMs": 5,
+            "rafMs": 4,
+            "workerFrame": 31
+          }
+        ],
+        "forwardedDuringRun": {
+          "moves": 80,
+          "dx": 160,
+          "dy": 40,
+          "keys": 2,
+          "bitmapsShown": 297
+        },
+        "inputSpansRun": true,
+        "pointerLock": {
+          "requested": 1,
+          "changes": 1,
+          "errors": 0,
+          "locked": true,
+          "element": "c"
+        },
+        "lockedPageInput": {
+          "moves": 40,
+          "dx": -80,
+          "dy": -70,
+          "keys": 0
+        },
+        "moveMs": 1324,
+        "frames": 297,
+        "fps": 59.3,
+        "texturesOkAtEnd": false,
+        "screenTexturesOk": true,
+        "screenshots": [
+          {
+            "workerFrame": 38,
+            "workerFrameAfter": 40,
+            "shotMs": 33,
+            "shownFrameMod256": 39,
+            "stripBlue": 255
+          },
+          {
+            "workerFrame": 56,
+            "workerFrameAfter": 58,
+            "shotMs": 35,
+            "shownFrameMod256": 57,
+            "stripBlue": 255
+          },
+          {
+            "workerFrame": 73,
+            "workerFrameAfter": 76,
+            "shotMs": 37,
+            "shownFrameMod256": 75,
+            "stripBlue": 255
+          }
+        ],
+        "screenFollows": true,
+        "stripVisible": true,
+        "pageInput": {
+          "moves": 80,
+          "dx": 160,
+          "dy": 40,
+          "keys": 2
+        },
+        "worker": {
+          "viaMessage": {
+            "moves": 1,
+            "dx": 0,
+            "dy": 0,
+            "keys": 0
+          },
+          "viaRing": {
+            "moves": 81,
+            "dx": 160,
+            "dy": 40,
+            "keys": 2
+          },
+          "maxMovesPerFrame": 2,
+          "framesWithSeveralMoves": 1
+        }
+      }
+    },
+    "info": {
+      "s3tc": true,
+      "renderer": "WebKit WebGL",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "uploadError": 0
+    }
+  },
+  "firefox": {
+    "version": "159.0",
+    "headless": false,
+    "modes": {
+      "raf": {
+        "texturesOkInWorker": true,
+        "pageResponsive": [
+          {
+            "evalAndRafMs": 6,
+            "rafMs": 0,
+            "workerFrame": 18
+          },
+          {
+            "evalAndRafMs": 7,
+            "rafMs": 0,
+            "workerFrame": 24
+          },
+          {
+            "evalAndRafMs": 10,
+            "rafMs": 0,
+            "workerFrame": 30
+          }
+        ],
+        "forwardedDuringRun": {
+          "moves": 80,
+          "dx": 160,
+          "dy": 40,
+          "keys": 2,
+          "bitmapsShown": 0
+        },
+        "inputSpansRun": true,
+        "pointerLock": {
+          "requested": 1,
+          "changes": 1,
+          "errors": 0,
+          "locked": true,
+          "element": "c"
+        },
+        "lockedPageInput": {
+          "moves": 40,
+          "dx": -7160,
+          "dy": -2260,
+          "keys": 0
+        },
+        "moveMs": 1340,
+        "frames": 296,
+        "fps": 59.1,
+        "texturesOkAtEnd": true,
+        "screenTexturesOk": true,
+        "screenshots": [
+          {
+            "workerFrame": 37,
+            "workerFrameAfter": 38,
+            "shotMs": 30,
+            "shownFrameMod256": 38,
+            "stripBlue": 255
+          },
+          {
+            "workerFrame": 54,
+            "workerFrameAfter": 54,
+            "shotMs": 10,
+            "shownFrameMod256": 54,
+            "stripBlue": 255
+          },
+          {
+            "workerFrame": 70,
+            "workerFrameAfter": 70,
+            "shotMs": 10,
+            "shownFrameMod256": 70,
+            "stripBlue": 255
+          }
+        ],
+        "screenFollows": true,
+        "stripVisible": true,
+        "pageInput": {
+          "moves": 80,
+          "dx": 160,
+          "dy": 40,
+          "keys": 2
+        },
+        "worker": {
+          "viaMessage": {
+            "moves": 81,
+            "dx": 160,
+            "dy": 40,
+            "keys": 2
+          },
+          "viaRing": {
+            "moves": 81,
+            "dx": 160,
+            "dy": 40,
+            "keys": 2
+          },
+          "maxMovesPerFrame": 2,
+          "framesWithSeveralMoves": 20
+        }
+      },
+      "timeout": {
+        "texturesOkInWorker": true,
+        "pageResponsive": [
+          {
+            "evalAndRafMs": 5,
+            "rafMs": 0,
+            "workerFrame": 18
+          },
+          {
+            "evalAndRafMs": 4,
+            "rafMs": 0,
+            "workerFrame": 24
+          },
+          {
+            "evalAndRafMs": 9,
+            "rafMs": 0,
+            "workerFrame": 31
+          }
+        ],
+        "forwardedDuringRun": {
+          "moves": 80,
+          "dx": 160,
+          "dy": 40,
+          "keys": 2,
+          "bitmapsShown": 0
+        },
+        "inputSpansRun": true,
+        "pointerLock": {
+          "requested": 1,
+          "changes": 1,
+          "errors": 0,
+          "locked": true,
+          "element": "c"
+        },
+        "lockedPageInput": {
+          "moves": 40,
+          "dx": -7160,
+          "dy": -2260,
+          "keys": 0
+        },
+        "moveMs": 1332,
+        "frames": 303,
+        "fps": 60.5,
+        "texturesOkAtEnd": true,
+        "screenTexturesOk": true,
+        "screenshots": [
+          {
+            "workerFrame": 37,
+            "workerFrameAfter": 39,
+            "shotMs": 27,
+            "shownFrameMod256": 39,
+            "stripBlue": 255
+          },
+          {
+            "workerFrame": 54,
+            "workerFrameAfter": 55,
+            "shotMs": 5,
+            "shownFrameMod256": 55,
+            "stripBlue": 255
+          },
+          {
+            "workerFrame": 71,
+            "workerFrameAfter": 71,
+            "shotMs": 4,
+            "shownFrameMod256": 71,
+            "stripBlue": 255
+          }
+        ],
+        "screenFollows": true,
+        "stripVisible": true,
+        "pageInput": {
+          "moves": 80,
+          "dx": 160,
+          "dy": 40,
+          "keys": 2
+        },
+        "worker": {
+          "viaMessage": {
+            "moves": 81,
+            "dx": 160,
+            "dy": 40,
+            "keys": 2
+          },
+          "viaRing": {
+            "moves": 81,
+            "dx": 160,
+            "dy": 40,
+            "keys": 2
+          },
+          "maxMovesPerFrame": 2,
+          "framesWithSeveralMoves": 3
+        }
+      },
+      "blocking": {
+        "texturesOkInWorker": true,
+        "pageResponsive": [
+          {
+            "evalAndRafMs": 5,
+            "rafMs": 0,
+            "workerFrame": 19
+          },
+          {
+            "evalAndRafMs": 7,
+            "rafMs": 0,
+            "workerFrame": 25
+          },
+          {
+            "evalAndRafMs": 3,
+            "rafMs": 0,
+            "workerFrame": 31
+          }
+        ],
+        "forwardedDuringRun": {
+          "moves": 80,
+          "dx": 160,
+          "dy": 40,
+          "keys": 2,
+          "bitmapsShown": 0
+        },
+        "inputSpansRun": true,
+        "pointerLock": {
+          "requested": 1,
+          "changes": 1,
+          "errors": 0,
+          "locked": true,
+          "element": "c"
+        },
+        "lockedPageInput": {
+          "moves": 40,
+          "dx": -6932,
+          "dy": -2174,
+          "keys": 0
+        },
+        "moveMs": 1344,
+        "frames": 299,
+        "fps": 59.6,
+        "texturesOkAtEnd": true,
+        "screenTexturesOk": true,
+        "screenshots": [
+          {
+            "workerFrame": 37,
+            "workerFrameAfter": 299,
+            "shotMs": 10026,
+            "shownFrameMod256": 51,
+            "stripBlue": 51
+          },
+          {
+            "workerFrame": 299,
+            "workerFrameAfter": 299,
+            "shotMs": 6,
+            "shownFrameMod256": 43,
+            "stripBlue": 255
+          },
+          {
+            "workerFrame": 299,
+            "workerFrameAfter": 299,
+            "shotMs": 14,
+            "shownFrameMod256": 43,
+            "stripBlue": 255
+          }
+        ],
+        "screenFollows": false,
+        "stripVisible": false,
+        "pageInput": {
+          "moves": 80,
+          "dx": 160,
+          "dy": 40,
+          "keys": 2
+        },
+        "worker": {
+          "viaMessage": {
+            "moves": 1,
+            "dx": 0,
+            "dy": 0,
+            "keys": 0
+          },
+          "viaRing": {
+            "moves": 1,
+            "dx": 0,
+            "dy": 0,
+            "keys": 0
+          },
+          "maxMovesPerFrame": 1,
+          "framesWithSeveralMoves": 0
+        }
+      },
+      "bitmap": {
+        "texturesOkInWorker": true,
+        "pageResponsive": [
+          {
+            "evalAndRafMs": 3,
+            "rafMs": 0,
+            "workerFrame": 18
+          },
+          {
+            "evalAndRafMs": 22,
+            "rafMs": 19,
+            "workerFrame": 24
+          },
+          {
+            "evalAndRafMs": 16,
+            "rafMs": 12,
+            "workerFrame": 31
+          }
+        ],
+        "forwardedDuringRun": {
+          "moves": 80,
+          "dx": 160,
+          "dy": 40,
+          "keys": 2,
+          "bitmapsShown": 297
+        },
+        "inputSpansRun": true,
+        "pointerLock": {
+          "requested": 1,
+          "changes": 1,
+          "errors": 0,
+          "locked": true,
+          "element": "c"
+        },
+        "lockedPageInput": {
+          "moves": 40,
+          "dx": -7160,
+          "dy": -2260,
+          "keys": 0
+        },
+        "moveMs": 1343,
+        "frames": 297,
+        "fps": 59.4,
+        "texturesOkAtEnd": false,
+        "screenTexturesOk": true,
+        "screenshots": [
+          {
+            "workerFrame": 38,
+            "workerFrameAfter": 40,
+            "shotMs": 23,
+            "shownFrameMod256": 40,
+            "stripBlue": 255
+          },
+          {
+            "workerFrame": 55,
+            "workerFrameAfter": 55,
+            "shotMs": 4,
+            "shownFrameMod256": 55,
+            "stripBlue": 255
+          },
+          {
+            "workerFrame": 70,
+            "workerFrameAfter": 71,
+            "shotMs": 3,
+            "shownFrameMod256": 70,
+            "stripBlue": 255
+          }
+        ],
+        "screenFollows": true,
+        "stripVisible": true,
+        "pageInput": {
+          "moves": 80,
+          "dx": 160,
+          "dy": 40,
+          "keys": 2
+        },
+        "worker": {
+          "viaMessage": {
+            "moves": 1,
+            "dx": 0,
+            "dy": 0,
+            "keys": 0
+          },
+          "viaRing": {
+            "moves": 81,
+            "dx": 160,
+            "dy": 40,
+            "keys": 2
+          },
+          "maxMovesPerFrame": 1,
+          "framesWithSeveralMoves": 0
+        }
+      }
+    },
+    "info": {
+      "s3tc": true,
+      "renderer": "llvmpipe, or similar",
+      "version": "WebGL 2.0",
+      "uploadError": 0
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "headless": false,
+    "modes": {
+      "raf": {
+        "error": "no webgl2 in worker"
+      }
+    },
+    "pageFallback": {
+      "info": {
+        "s3tc": true,
+        "renderer": "WebKit WebGL",
+        "version": "WebGL 2.0",
+        "uploadError": 0
+      },
+      "probe": {
+        "dxt1": [
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            255
+          ],
+          [
+            170,
+            170,
+            0
+          ],
+          [
+            0,
+            85,
+            0
+          ]
+        ],
+        "dxt5": [
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            219,
+            219,
+            219
+          ],
+          [
+            146,
+            146,
+            146
+          ]
+        ]
+      },
+      "texturesOk": true,
+      "pointerLock": {
+        "requested": 1,
+        "changes": 1,
+        "errors": 0,
+        "locked": true,
+        "element": "c"
+      }
+    }
+  }
+}

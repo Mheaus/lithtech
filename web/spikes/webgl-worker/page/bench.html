@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>presentation cost</title>
+<style>body{margin:0}canvas{display:block}</style>
+<canvas id="c"></canvas>
+<script type="module">
+window.bench = (mode, w, h, seconds) => new Promise((resolve) => {
+  const c = document.getElementById('c');
+  c.width = w; c.height = h;
+  const worker = new Worker('bench-worker.js', { type: 'module' });
+  let shown = 0, showMs = 0, canvas = null, ctx = null;
+  if (mode === 'bitmap') ctx = c.getContext('bitmaprenderer'); else canvas = c.transferControlToOffscreen();
+  worker.onmessage = ({ data }) => {
+    if (data.bmp) { const t = performance.now(); ctx.transferFromImageBitmap(data.bmp); showMs += performance.now() - t; shown++; return; }
+    worker.terminate();
+    resolve({ ...data, shownOnPage: shown, pageShowMs: shown ? +(showMs / shown).toFixed(3) : null });
+  };
+  worker.postMessage({ mode, canvas, w, h, seconds }, canvas ? [canvas] : []);
+});
+</script>
