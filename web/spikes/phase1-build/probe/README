@@ -1,2 +1,0 @@
-Stub headers for the second census pass only. They let the compiler go past a missing system
-header so that the errors behind it are counted. They are not a fix and are not used by the build.
